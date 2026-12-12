@@ -228,7 +228,7 @@ export function OrderTracking() {
     return (
         <div className="orderTracking">
             <main className="orderTracking__content">
-                <h1 className="orderTracking__title">Seguimiento de reparación</h1>
+                <h1 className="orderTracking__title">Seguimiento de órdenes</h1>
 
                 <p className="orderTracking__subtitle">
                     Consulta el estado y el historial de tus equipos.

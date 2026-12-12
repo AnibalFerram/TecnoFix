@@ -40,18 +40,18 @@
   max-width: 48rem;
 }
 
-/* Título y subtítulo */
+/* Título y subtítulo: mismo tamaño que .formPage__title y .formPage__subtitle de las demás vistas */
 
 .orderTracking__title {
-  margin: 0 0 0.3rem;
-  font-size: 1.7rem;
-  font-weight: 800;
-  line-height: 1.15;
+  margin: 0 0 0.6rem;
+  font-size: clamp(2.2rem, 4.2vw, 3.3rem);
+  font-weight: 900;
+  line-height: 1.05;
 }
 
 .orderTracking__subtitle {
-  margin: 0 0 1.5rem;
-  font-size: 0.95rem;
+  margin: 0 0 2.2rem;
+  font-size: 1.15rem;
   color: var(--muted-text-color);
 }
 
@@ -455,7 +455,7 @@
   }
 
   .orderTracking__title {
-    font-size: 1.45rem;
+    font-size: 2.2rem;
   }
 
   .orderTracking__details {
