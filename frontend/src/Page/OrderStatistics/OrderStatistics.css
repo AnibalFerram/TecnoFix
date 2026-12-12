@@ -5,17 +5,28 @@
     --primary-soft-color: #ecebff;
     --text-color: #111111;
     --muted-text-color: #6b6b78;
-    --border-color: #e3e3e8;
+    --border-color: #e4e4ee;
     --background-color: #ffffff;
     --soft-background-color: #f7f7fc;
     --error-color: #f56558;
+    --error-soft-color: #fdecea;
     --success-color: #2e7d32;
     --font-family: "Lato", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
 
     display: block;
+    width: 100%;
     min-height: calc(100vh - 5rem);
     padding: 2.5rem;
-    background: var(--soft-background-color);
+    color: var(--text-color);
+    background: var(--background-color);
+    font-family: var(--font-family);
+    text-align: left;
+}
+
+.orderStatisticsPage *,
+.orderStatisticsPage *::before,
+.orderStatisticsPage *::after {
+    box-sizing: border-box;
 }
 
 .orderStatisticsPage__content {
@@ -24,16 +35,20 @@
     margin: 0 auto;
 }
 
+/* Título y subtítulo. */
+
 .orderStatisticsPage__header {
     margin-bottom: 2rem;
 }
 
 .orderStatisticsPage .formPage__title {
     margin-bottom: 0.6rem;
+    color: var(--text-color);
 }
 
 .orderStatisticsPage .formPage__subtitle {
     margin-bottom: 0;
+    color: var(--muted-text-color);
 }
 
 /* Contenedor del período de consulta. */
@@ -41,7 +56,7 @@
 .orderStatisticsPage__filter,
 .orderStatisticsPage__resultSection {
     padding: 1.5rem;
-    background: #ffffff;
+    background: var(--background-color);
     border: 1px solid var(--border-color);
     border-radius: 16px;
 }
@@ -65,9 +80,12 @@
 }
 
 /* Separación para títulos que no utilizan tooltip. */
+
 .orderStatisticsPage__resultSection > .orderStatisticsPage__sectionTitle {
     margin-bottom: 1.5rem;
 }
+
+/* Selector de fechas. */
 
 .orderStatisticsPage__dateGrid {
     display: grid;
@@ -81,6 +99,8 @@
 
 .orderStatisticsPage .formPage__input {
     border-color: var(--border-color);
+    color: var(--text-color);
+    font-family: var(--font-family);
 }
 
 .orderStatisticsPage .formPage__input:focus {
@@ -104,10 +124,15 @@
     font-weight: 600;
 }
 
+/* Botón de consulta. */
+
 .orderStatisticsPage .formPage__button {
+    display: block;
     width: auto;
     min-width: 15rem;
+    margin: 0.4rem auto 0;
     padding: 0 1.5rem;
+    font-family: var(--font-family);
     font-size: 1rem;
     letter-spacing: normal;
 }
@@ -123,6 +148,8 @@
 .orderStatisticsPage__resultSection {
     min-width: 0;
 }
+
+/* Tablas. */
 
 .orderStatisticsPage__tableWrapper {
     width: 100%;
@@ -164,6 +191,8 @@
     background: var(--soft-background-color);
 }
 
+/* Estado sin resultados. */
+
 .orderStatisticsPage__empty {
     margin: 0;
     padding: 1.5rem;
@@ -183,7 +212,7 @@
     background: var(--primary-color);
     border: 0;
     border-radius: 12px;
-    font: inherit;
+    font-family: var(--font-family);
     font-size: 1rem;
     font-weight: 700;
     cursor: pointer;
@@ -203,35 +232,6 @@
     outline-offset: 3px;
 }
 
-/* Adaptación a pantallas pequeñas. */
-
-@media (max-width: 700px) {
-    .orderStatisticsPage {
-        padding: 1.25rem;
-    }
-
-    .orderStatisticsPage__filter,
-    .orderStatisticsPage__resultSection {
-        padding: 1.15rem;
-    }
-
-    .orderStatisticsPage__dateGrid {
-        grid-template-columns: 1fr;
-        gap: 0;
-    }
-
-    .orderStatisticsPage .formPage__button,
-    .orderStatisticsPage__exportButton {
-        width: 100%;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .orderStatisticsPage__exportButton {
-        transition: none;
-    }
-}
-
 /* Calendario de selección de fechas (react-datepicker). */
 
 .orderStatisticsPage .react-datepicker-wrapper {
@@ -247,6 +247,7 @@
 .orderStatisticsPage .react-datepicker {
     overflow: hidden;
     color: var(--text-color);
+    background: var(--background-color);
     font-family: var(--font-family);
     font-size: 0.9rem;
     border: 1px solid var(--border-color);
@@ -338,19 +339,6 @@
     cursor: not-allowed;
 }
 
-@media (max-width: 400px) {
-    .orderStatisticsPage .react-datepicker__day,
-    .orderStatisticsPage .react-datepicker__day-name {
-        width: 1.85rem;
-        margin: 0.1rem;
-    }
-
-    .orderStatisticsPage .react-datepicker__day {
-        height: 1.85rem;
-        line-height: 1.85rem;
-    }
-}
-
 /* Campo de fecha e icono de calendario. */
 
 .orderStatisticsPage__datePickerControl {
@@ -403,6 +391,8 @@
     display: block;
 }
 
+/* Valores destacados de las estadísticas. */
+
 .orderStatisticsPage__metricValue {
     margin: 0;
     padding: 1.25rem 1.5rem;
@@ -411,4 +401,46 @@
     border-radius: 12px;
     font-size: 1.15rem;
     font-weight: 700;
+}
+
+/* Adaptación a pantallas pequeñas. */
+
+@media (max-width: 700px) {
+    .orderStatisticsPage {
+        padding: 1.25rem;
+    }
+
+    .orderStatisticsPage__filter,
+    .orderStatisticsPage__resultSection {
+        padding: 1.15rem;
+    }
+
+    .orderStatisticsPage__dateGrid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .orderStatisticsPage .formPage__button,
+    .orderStatisticsPage__exportButton {
+        width: 100%;
+    }
+}
+
+@media (max-width: 400px) {
+    .orderStatisticsPage .react-datepicker__day,
+    .orderStatisticsPage .react-datepicker__day-name {
+        width: 1.85rem;
+        margin: 0.1rem;
+    }
+
+    .orderStatisticsPage .react-datepicker__day {
+        height: 1.85rem;
+        line-height: 1.85rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .orderStatisticsPage .react-datepicker__day {
+        transition: none;
+    }
 }
