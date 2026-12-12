@@ -141,14 +141,14 @@ public class AuthService : IAuthService
 
             await _emailSender.SendEmailAsync(request.Email.Trim(), "Tu contraseña temporal - TecnoFix", emailBody);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             return new ClientRegistrationResponseDto
             {
                 Id = 0,
                 Name = string.Empty,
                 Email = string.Empty,
-                Message = $"Cliente no registrado, falló el envío del correo: {ex.Message}"
+                Message = "Cliente no registrado, falló el envío del correo. Intente nuevamente."
             };
         }
 
