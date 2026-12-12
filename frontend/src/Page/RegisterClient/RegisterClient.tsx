@@ -6,7 +6,8 @@ import "./RegisterClient.css";
 import { ApiError } from "../../Api/Client";
 import {
     ConfirmAction,
-    ShowSuccessToast
+    ShowSuccessToast,
+    ShowError
 } from "../../Utils/Alert";
 import { HelpTooltip } from "../../Components/HelpTooltip";
 
@@ -128,35 +129,37 @@ export function RegisterClient() {
         setPhoneNumber("");
 
     } catch (error) {
-        if (error instanceof ApiError) {
-            const backendErrors = error.fieldErrors;
+    if (error instanceof ApiError) {
+        const backendErrors = error.fieldErrors;
 
-            const mappedErrors: Record<string, string> = {
-                name: backendErrors.Name ?? backendErrors.name ?? "",
-                rut: backendErrors.Rut ?? backendErrors.rut ?? "",
-                email: backendErrors.Email ?? backendErrors.Correo ?? backendErrors.email ?? "",
-                phoneNumber: backendErrors.PhoneNumber ?? backendErrors.Telefono ?? backendErrors.phoneNumber ?? ""
-            };
+        const mappedErrors: Record<string, string> = {
+            name: backendErrors.Name ?? backendErrors.name ?? "",
+            rut: backendErrors.Rut ?? backendErrors.rut ?? "",
+            email: backendErrors.Email ?? backendErrors.Correo ?? backendErrors.email ?? "",
+            phoneNumber: backendErrors.PhoneNumber ?? backendErrors.Telefono ?? backendErrors.phoneNumber ?? ""
+        };
 
-            const filteredErrors = Object.fromEntries(
-                Object.entries(mappedErrors).filter(([, value]) => value !== "")
-            );
+        const filteredErrors = Object.fromEntries(
+            Object.entries(mappedErrors).filter(([, value]) => value !== "")
+        );
 
-            setFieldErrors(filteredErrors);
+        setFieldErrors(filteredErrors);
 
-            if (Object.keys(filteredErrors).length === 0) {
-            setFieldErrors({
-             email: error.message
-            });
-        }   
-        } else {
-            setFieldErrors({
-            email: "No se pudo conectar con el servidor. Intenta nuevamente."
-            });
+        if (Object.keys(filteredErrors).length === 0) {
+            if (error.message.includes("RUT")) {
+                setFieldErrors({ rut: error.message });
+            } else if (error.message.includes("correo electrónico")) {
+                setFieldErrors({ email: error.message });
+            } else {
+                await ShowError(error.message);
+            }
+        }
+    } else {
+        await ShowError("No se pudo conectar con el servidor. Intenta nuevamente.");
     }
-    } finally {
-        setIsLoading(false);
-    }
+} finally {
+    setIsLoading(false);
+}
 }
 
     return (
