@@ -133,6 +133,14 @@ public class TecnoFixDbContext : DbContext
                 .WithMany(role => role.Users)
                 .HasForeignKey(user => user.RoleId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // La especialidad del técnico debe existir en el catálogo (USU-003).
+            // Se guarda el nombre, por lo que la llave apunta a Specialties.Name.
+            entity.HasOne<Specialty>()
+                .WithMany()
+                .HasForeignKey(user => user.Specialty)
+                .HasPrincipalKey(specialty => specialty.Name)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
                 // Configuración del catálogo de tipos de equipo (ADM-001).
