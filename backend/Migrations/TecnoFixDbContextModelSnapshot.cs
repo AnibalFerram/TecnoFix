@@ -218,6 +218,8 @@ namespace backend.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasAlternateKey("Name");
+
                     b.HasIndex("Name")
                         .IsUnique();
 
@@ -283,6 +285,8 @@ namespace backend.Migrations
                     b.HasIndex("Rut")
                         .IsUnique();
 
+                    b.HasIndex("Specialty");
+
                     b.ToTable("Users", (string)null);
                 });
 
@@ -346,6 +350,12 @@ namespace backend.Migrations
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("TecnoFix.Src.Model.Specialty", null)
+                        .WithMany()
+                        .HasForeignKey("Specialty")
+                        .HasPrincipalKey("Name")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Role");
                 });
