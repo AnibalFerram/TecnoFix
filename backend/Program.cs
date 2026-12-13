@@ -137,7 +137,7 @@ using (var scope = app.Services.CreateScope())
     var context = scope.ServiceProvider.GetRequiredService<TecnoFixDbContext>();
 
     await context.Database.MigrateAsync();
-    await DbSeeder.SeedAsync(context);
+    await DbSeeder.SeedAsync(context, seedTestUsers: app.Environment.IsDevelopment());
 }
 
 // Configuración del pipeline HTTP
