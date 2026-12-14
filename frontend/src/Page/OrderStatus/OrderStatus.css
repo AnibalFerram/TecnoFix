@@ -153,8 +153,16 @@
 
 /* Comentario: usa el mismo estilo de área de texto de registrar orden */
 
+/* Error a la izquierda y contador a la derecha, en la misma línea */
+.orderStatusPage__fieldFooter {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
 .orderStatusPage__counter {
-  margin: 0.4rem 0.4rem 0 0;
+  margin: 0.4rem 0.4rem 0 auto;
+  white-space: nowrap;
   text-align: right;
   font-size: 0.85rem;
   color: var(--muted-text-color);

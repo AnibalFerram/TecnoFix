@@ -333,15 +333,18 @@ export function OrderStatus() {
                                                     />
                                                 </div>
 
-                                                <p className="orderStatusPage__counter">
-                                                    {comment.length}/{MAX_COMMENT_LENGTH}
-                                                </p>
+                                                {/* Error y contador en la misma línea, para que el contador no se mueva */}
+                                                <div className="orderStatusPage__fieldFooter">
+                                                    {commentError && (
+                                                        <p className="formPage__fieldError" role="alert">
+                                                            {commentError}
+                                                        </p>
+                                                    )}
 
-                                                {commentError && (
-                                                    <p className="formPage__fieldError" role="alert">
-                                                        {commentError}
+                                                    <p className="orderStatusPage__counter">
+                                                        {comment.length}/{MAX_COMMENT_LENGTH}
                                                     </p>
-                                                )}
+                                                </div>
                                             </div>
 
                                             <div className="orderStatusPage__formButtons">
