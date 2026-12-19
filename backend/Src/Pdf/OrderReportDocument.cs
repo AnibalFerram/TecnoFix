@@ -81,10 +81,12 @@ public class OrderReportDocument(OrderTrackingDto order, string clientName) : Te
             column.Item().Element(item => Field(item, "Mano de obra", PdfFormat.Money(budget.LaborCost)));
             column.Item().Element(item => Field(item, "Repuestos", PdfFormat.Money(budget.PartsCost)));
 
-            // El total va destacado con el gris elegido por el cliente
+            // El total va destacado con el gris elegido por el cliente.
+            // La etiqueta mide 122 + 8 de margen interior, así el monto queda alineado
+            // con los demás montos (que parten en 130).
             column.Item().Background(PdfTheme.TotalBackground).Padding(8).Row(row =>
             {
-                row.ConstantItem(130).Text("Total").Bold();
+                row.ConstantItem(122).Text("Total").Bold();
                 row.RelativeItem().Text(PdfFormat.Money(budget.TotalCost)).Bold();
             });
         });
