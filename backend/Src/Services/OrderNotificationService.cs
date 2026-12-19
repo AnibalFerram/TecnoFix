@@ -13,16 +13,21 @@ namespace TecnoFix.Src.Services;
 /// <param name="reportService">Servicio que genera el reporte PDF que se adjunta.</param>
 /// <param name="emailSender">Servicio para enviar el correo al cliente.</param>
 /// <param name="logger">Registra los errores al enviar el correo.</param>
+/// <param name="configuration">Configuración; de UrlFront se toma la dirección del logo.</param>
 public class OrderNotificationService(
     TecnoFixDbContext context,
     IOrderReportService reportService,
     IEmailSender emailSender,
-    ILogger<OrderNotificationService> logger) : IOrderNotificationService
+    ILogger<OrderNotificationService> logger,
+    IConfiguration configuration) : IOrderNotificationService
 {
     private readonly TecnoFixDbContext _context = context;
     private readonly IOrderReportService _reportService = reportService;
     private readonly IEmailSender _emailSender = emailSender;
     private readonly ILogger<OrderNotificationService> _logger = logger;
+
+    // El logo se publica junto al frontend (frontend/public/logo.png)
+    private readonly string _logoUrl = $"{(configuration["UrlFront"] ?? string.Empty).TrimEnd('/')}/logo.png";
 
     /// <inheritdoc />
     public async Task<bool> SendReadyForPickupAsync(int orderId)
@@ -50,6 +55,7 @@ public class OrderNotificationService(
 
             var emailBody = $"""
                 <div style="font-family: Arial, sans-serif; font-size: 14px; color: #111111; max-width: 480px;">
+                    <img src="{_logoUrl}" alt="TecnoFix" width="160" style="display: block; margin-bottom: 16px;">
                     <h2 style="color: #3a35e0;">Tu equipo está listo para retiro</h2>
                     <p>Hola, {WebUtility.HtmlEncode(order.ClientName)}:</p>
                     <p>Tu equipo <strong>{WebUtility.HtmlEncode(order.BrandModel)}</strong>
