@@ -52,12 +52,12 @@ public class RepairOrderDeliveryService(TecnoFixDbContext context)
         if (string.IsNullOrWhiteSpace(deliveredTo))
         {
             result.FieldErrors["deliveredTo"] =
-                "Debe ingresar el nombre de la persona que retira el equipo";
+                "Debe ingresar el nombre de la persona que retira el equipo.";
         }
         else if (deliveredTo.Length > 150)
         {
             result.FieldErrors["deliveredTo"] =
-                "El nombre no puede superar los 150 caracteres";
+                "El nombre no puede superar los 150 caracteres.";
         }
 
         var observations = string.IsNullOrWhiteSpace(request.DeliveryObservations)
@@ -67,7 +67,7 @@ public class RepairOrderDeliveryService(TecnoFixDbContext context)
         if (observations != null && observations.Length > 500)
         {
             result.FieldErrors["deliveryObservations"] =
-                "Las observaciones no pueden superar los 500 caracteres";
+                "Las observaciones no pueden superar los 500 caracteres.";
         }
 
         if (result.FieldErrors.Count > 0)

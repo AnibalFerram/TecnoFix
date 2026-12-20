@@ -83,7 +83,7 @@ export function Delivery() {
 
         // La persona que recibe el equipo es obligatoria
         if (cleanDeliveredTo === "") {
-            setDeliveredToError("Debe ingresar quién recibe el equipo.");
+            setDeliveredToError("Debe ingresar el nombre de la persona que retira el equipo.");
             return;
         }
 
