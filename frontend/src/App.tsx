@@ -144,11 +144,14 @@ function AppRoutes() {
                 <Route
                     path="/delivery"
                     element={
-                <ProtectedRoute allowedRoles={["tecnico", "administrador"]}>
-                  <Delivery />
-                </ProtectedRoute>
+                        <ProtectedRoute allowedRoles={["tecnico", "administrador"]}>
+                            <Delivery />
+                        </ProtectedRoute>
                     }
                 />
+
+                {/* Cualquier dirección que no existe vuelve al inicio */}
+                <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
         </>
     );
