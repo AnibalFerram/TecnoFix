@@ -1,45 +1,50 @@
 # TecnoFix
 
-## Descripción
+Sistema web para la gestión de un servicio técnico de reparación de equipos. Permite seguir cada orden de reparación desde que el equipo se recibe hasta que se entrega al cliente, con el cliente informado en cada etapa.
 
-TecnoFix es una aplicación web para la gestión de un servicio técnico. Cubre el ciclo completo de una orden de reparación: el técnico la registra, hace el diagnóstico y el presupuesto, el cliente lo aprueba o rechaza desde su cuenta, el técnico registra los avances, el cliente recibe un correo con un reporte PDF cuando su equipo queda listo para retiro y, finalmente, se registra la entrega. El administrador gestiona técnicos, tipos de equipo y estadísticas de las órdenes.
+## Funcionalidades
 
-## Contexto del proyecto
+**Cliente**
+- Se registra en el sistema y recibe una contraseña temporal por correo.
+- Consulta el seguimiento de sus órdenes con una línea de tiempo de estados.
+- Aprueba o rechaza el presupuesto desde su cuenta.
+- Recibe un correo con el reporte PDF de su orden cuando el equipo queda listo para retiro.
 
-Proyecto del curso **Ingeniería de Software** (Universidad Católica del Norte, segundo semestre 2026), desarrollado por el equipo **AuraTech SoftCoders** (4 integrantes) en **tres iteraciones** con un cliente del curso, que aprobaba por correo los requerimientos de cada iteración.
+**Técnico**
+- Registra órdenes de reparación, cada una con un número único.
+- Registra el diagnóstico y el presupuesto (mano de obra y repuestos).
+- Registra avances de la reparación, filtra las órdenes por estado y marca las órdenes como listas para retiro.
+- Registra la entrega del equipo, incluso cuando el presupuesto fue rechazado.
 
-| Integrante | Rol |
-|---|---|
-| Aníbal Fernández | Líder de equipo |
-| Javiera Barreda | Líder de calidad |
-| Daniela Ríos | Encargada del despliegue |
-| Matías Sanabria | Líder de programación |
+**Administrador**
+- Registra técnicos, que reciben una contraseña temporal por correo.
+- Gestiona el catálogo de tipos de equipo y especialidades.
+- Consulta estadísticas de las órdenes por rango de fechas y las exporta a PDF.
 
-La versión entregada en el curso es el tag `v1.0.0`. Esta copia incluye además las mejoras posteriores descritas al final de este documento.
+**Todos los usuarios** inician sesión con su rol y pueden cambiar su contraseña. Cada cambio de estado queda registrado en una bitácora y toda operación que modifica datos pide confirmación.
 
-### Mi aporte (Aníbal Fernández)
+## Arquitectura
 
-- **Registro de técnicos:** el administrador crea la cuenta del técnico y el sistema le envía por correo una contraseña temporal.
-- **Registro de órdenes de reparación:** el técnico registra el equipo, la falla reportada y los accesorios, y la orden recibe un número único.
-- **Actualización del estado de las órdenes:** el técnico registra avances con comentario obligatorio en las órdenes en reparación, las filtra por estado y las pasa a *Lista para retiro*. En ese momento el cliente recibe un correo con el reporte PDF de su orden.
-- **Cambio de diseño (cohesión):** al principio, `OrderStatusService` cambiaba el estado, armaba y enviaba el correo y generaba el PDF. Para cambiar el texto del correo había que modificar el servicio de estados, con el riesgo de romper la lógica de estados. Se separó en tres clases con una sola responsabilidad cada una: `OrderStatusService` (estados y bitácora), `OrderNotificationService` (correo al cliente) y `OrderReportService` (datos del PDF). Commit `f7e447e`.
+```
+Navegador ──> Frontend React (Vercel)
+    │
+    └──── HTTPS /api ──> API ASP.NET Core (Render) ──> PostgreSQL (Neon)
+                                  └──> SendGrid (correos)
+```
 
-## Tecnologías utilizadas
+El backend está organizado en controladores, servicios, DTO y modelos de Entity Framework Core. Cada servicio tiene una sola responsabilidad; por ejemplo, la actualización de estado, el aviso por correo y la generación del reporte PDF de una orden están en clases separadas.
+
+## Tecnologías
 
 ### Backend
-- .NET 10
-- ASP.NET Core Web API
-- Entity Framework Core 10.0.12
-- PostgreSQL mediante Neon
-- Npgsql Entity Framework Core 10.0.3
-- JWT para autenticación
-- BCrypt.Net-Next 4.2.0
-- QuestPDF 2026.9.2
-- SendGrid 9.29.3
+- .NET 10 y ASP.NET Core Web API
+- Entity Framework Core 10.0.12 con Npgsql 10.0.3 (PostgreSQL)
+- Autenticación con JWT en cookie y contraseñas con BCrypt.Net-Next 4.2.0
+- QuestPDF 2026.9.2 para los reportes PDF
+- SendGrid 9.29.3 para los correos
 
 ### Frontend
-- React 18.3.1
-- TypeScript 5.6.2
+- React 18.3.1 con TypeScript 5.6.2
 - Vite 6.4.6
 - React Router 7.18.4
 - SweetAlert2 11.26.25
@@ -156,8 +161,14 @@ Los valores reales deben mantenerse fuera del repositorio. Para el entorno local
 
 ## Despliegue
 
-- **URL:** [https://tecno-fix-ochre.vercel.app/](https://tecno-fix-ochre.vercel.app/)
-- **Base de datos:** PostgreSQL alojado en Neon.
+| Parte | Servicio |
+|---|---|
+| Frontend | Vercel |
+| Backend | Render (contenedor Docker) |
+| Base de datos | PostgreSQL en Neon |
+| Correo | SendGrid |
+
+Versión desplegada: [https://tecno-fix-ochre.vercel.app/](https://tecno-fix-ochre.vercel.app/)
 
 ## Usuarios de prueba
 
@@ -177,10 +188,6 @@ Para conocer las convenciones de desarrollo, arquitectura, nomenclatura, documen
 
 [Estándar de programación y arquitectura (NF04)](docs/ESTANDAR_PROGRAMACION.md)
 
-## Mejoras posteriores al curso (v1.1.0)
+## Contexto
 
-Respuesta a los hallazgos que el cliente detectó en la demostración final:
-
-- **Registrar entrega:** el cliente observó que el límite de 150 caracteres del nombre de quien retira no estaba en la ERS ni se había acordado con él. Como el curso terminó, decidí mantenerlo como decisión técnica propia: coincide con el largo de la columna en la base de datos y cubre cualquier nombre completo. En un proyecto con cliente, esta regla se acordaría por correo antes de implementarla.
-- **Reporte PDF:** el total del presupuesto quedó alineado con los demás montos.
-- **Correo de Lista para retiro:** ahora incluye el logo de TecnoFix, publicado junto al frontend (`frontend/public/logo.png`) y tomado de la dirección configurada en `UrlFront`.
+Proyecto desarrollado en equipo (4 integrantes) para el curso Ingeniería de Software de la Universidad Católica del Norte, en 2026, en tres iteraciones con un cliente. Este repositorio es mi copia personal del proyecto, con ajustes posteriores para su presentación.
