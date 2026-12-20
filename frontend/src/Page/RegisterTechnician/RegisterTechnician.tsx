@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { AddTechnicianSpecialty, GetTechnicianSpecialties, RegisterTechnician as RegisterTechnicianApi } from "../../Api/Auth";
 import { ApiError } from "../../Api/Client";
-import { AskNewOption, ConfirmAction, ShowSuccessToast } from "../../Utils/Alert";
+import { AskNewOption, ConfirmAction, ShowError, ShowSuccessToast } from "../../Utils/Alert";
 import { HelpTooltip } from "../../Components/HelpTooltip";
 import { LuChevronDown } from "react-icons/lu";
 import "./RegisterTechnician.css";
@@ -32,14 +32,13 @@ export function RegisterTechnician() {
     const [specialties, setSpecialties] = useState<string[]>([]);
 
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-    const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
 
     // Al abrir la vista se cargan las especialidades desde el backend
     useEffect(() => {
         GetTechnicianSpecialties()
             .then(setSpecialties)
-            .catch((error: unknown) => setErrorMessage(GetErrorMessage(error)));
+            .catch((error: unknown) => void ShowError(GetErrorMessage(error)));
     }, []);
 
     /**
@@ -72,7 +71,6 @@ export function RegisterTechnician() {
         event.preventDefault();
 
         setFieldErrors({});
-        setErrorMessage(null);
 
         const cleanName = name.trim();
         const cleanEmail = email.trim();
@@ -114,7 +112,7 @@ export function RegisterTechnician() {
             if (error instanceof ApiError && Object.keys(error.fieldErrors).length > 0) {
                 setFieldErrors(error.fieldErrors as FieldErrors);
             } else {
-                setErrorMessage(GetErrorMessage(error));
+                await ShowError(GetErrorMessage(error));
             }
         } finally {
             setIsLoading(false);
@@ -166,12 +164,6 @@ export function RegisterTechnician() {
                 <p className="formPage__subtitle">
                     Ingresa los datos del nuevo técnico. Su contraseña temporal se enviará a su correo electrónico.
                 </p>
-
-                {errorMessage && (
-                    <p className="formPage__error" role="alert">
-                        {errorMessage}
-                    </p>
-                )}
 
                 <form
                     onSubmit={HandleSubmit}

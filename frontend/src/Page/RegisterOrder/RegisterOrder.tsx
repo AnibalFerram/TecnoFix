@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { AddEquipmentTypeFromOrder, GetRepairOrderFormOptions, RegisterRepairOrder } from "../../Api/Order";
 import { ApiError } from "../../Api/Client";
-import { AskNewOption, ConfirmAction, ShowSuccessToast } from "../../Utils/Alert";
+import { AskNewOption, ConfirmAction, ShowError, ShowSuccessToast } from "../../Utils/Alert";
 import type { SelectOptionDto } from "../../Types/OrderType";
 import { HelpTooltip } from "../../Components/HelpTooltip";
 import { LuChevronDown } from "react-icons/lu";
@@ -40,7 +40,6 @@ export function RegisterOrder() {
     const [equipmentTypes, setEquipmentTypes] = useState<SelectOptionDto[]>([]);
 
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-    const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
 
     // Al abrir la vista se cargan los clientes y los tipos de equipo habilitados
@@ -50,7 +49,7 @@ export function RegisterOrder() {
                 setClients(options.clients);
                 setEquipmentTypes(options.equipmentTypes);
             })
-            .catch((error: unknown) => setErrorMessage(GetErrorMessage(error)));
+            .catch((error: unknown) => void ShowError(GetErrorMessage(error)));
     }, []);
 
     /** Revisa los campos obligatorios de la tarjeta ORD-001. */
@@ -89,7 +88,6 @@ export function RegisterOrder() {
         event.preventDefault();
 
         setFieldErrors({});
-        setErrorMessage(null);
 
         const errors = ValidateForm();
 
@@ -135,7 +133,7 @@ export function RegisterOrder() {
             if (error instanceof ApiError && Object.keys(error.fieldErrors).length > 0) {
                 setFieldErrors(error.fieldErrors as FieldErrors);
             } else {
-                setErrorMessage(GetErrorMessage(error));
+                await ShowError(GetErrorMessage(error));
             }
         } finally {
             setIsLoading(false);
@@ -180,7 +178,8 @@ export function RegisterOrder() {
                 setFieldErrors((current) => ({ ...current, equipmentTypeId: undefined }));
             }
         } catch (error) {
-            setErrorMessage(GetErrorMessage(error));
+            await ShowError(GetErrorMessage(error));
+            return;
         }
 
         void ShowSuccessToast("Tipo de equipo registrado correctamente");
@@ -214,12 +213,6 @@ export function RegisterOrder() {
                 <p className="formPage__subtitle">
                     Ingresa los datos del equipo recibido.
                 </p>
-
-                {errorMessage && (
-                    <p className="formPage__error" role="alert">
-                        {errorMessage}
-                    </p>
-                )}
 
                 <form
                     onSubmit={HandleSubmit}

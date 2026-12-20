@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../Context/AuthContext";
 import {
     ConfirmAction,
+    ShowError,
     ShowPasswordChangeSuccess
 } from "../../Utils/Alert";
 import "./ChangePassword.css";
@@ -26,7 +27,6 @@ export function ChangePassword() {
     const [confirmNewPassword, setConfirmNewPassword] = useState("");
 
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-    const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
     const [showCurrentPassword, setShowCurrentPassword] = useState(false);
     const [showNewPassword, setShowNewPassword] = useState(false);
@@ -73,15 +73,12 @@ export function ChangePassword() {
             delete nextErrors[field];
             return nextErrors;
         });
-
-        setErrorMessage(null);
     }
 
     async function HandleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         setFieldErrors({});
-        setErrorMessage(null);
 
         const errors = ValidateForm();
 
@@ -111,7 +108,7 @@ export function ChangePassword() {
                 clearSession();
                 navigate("/login", { replace: true });
             } else {
-                setErrorMessage(response.message);
+                await ShowError(response.message);
             }
         } catch (error) {
             // Si el backend devuelve errores por campo,
@@ -125,9 +122,9 @@ export function ChangePassword() {
                 error instanceof Error &&
                 !(error instanceof TypeError)
             ) {
-                setErrorMessage(error.message);
+                await ShowError(error.message);
             } else {
-                setErrorMessage(CONNECTION_ERROR_MESSAGE);
+                await ShowError(CONNECTION_ERROR_MESSAGE);
             }
         } finally {
             setIsLoading(false);
@@ -155,11 +152,6 @@ export function ChangePassword() {
                     Actualiza tu contraseña de acceso.
                 </p>
 
-                {errorMessage && (
-                    <p className="formPage__error" role="alert">
-                        {errorMessage}
-                    </p>
-                )}
                 <form
                     onSubmit={HandleSubmit}
                     className="formPage__form"
