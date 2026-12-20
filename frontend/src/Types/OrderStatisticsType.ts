@@ -7,6 +7,7 @@ export interface OrderStatisticsDto {
     approvedBudgets: number;
     rejectedBudgets: number;
     averageAttentionTimeDays: number | null;
+    averageAttentionTimeHours: number | null;
     totalInvoiced: number;
 }
 

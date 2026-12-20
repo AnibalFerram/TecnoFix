@@ -15,6 +15,12 @@ namespace TecnoFix.Src.DTO.Statistics
         public decimal? AverageAttentionTimeDays { get; set; }
 
         /// <summary>
+        /// Tiempo promedio de atención en horas, redondeado a la hora más cercana.
+        /// Complementa los días cuando las órdenes se entregan el mismo día.
+        /// </summary>
+        public int? AverageAttentionTimeHours { get; set; }
+
+        /// <summary>
         /// Monto total facturado por órdenes entregadas.
         /// </summary>
         public decimal TotalInvoiced { get; set; }

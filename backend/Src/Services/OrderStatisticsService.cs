@@ -101,6 +101,7 @@ public class OrderStatisticsService(TecnoFixDbContext context) : IOrderStatistic
             .ToListAsync();
 
         decimal? averageAttentionTimeDays = null;
+        int? averageAttentionTimeHours = null;
 
         if (deliveredOrders.Count > 0)
         {
@@ -111,6 +112,12 @@ public class OrderStatisticsService(TecnoFixDbContext context) : IOrderStatistic
             averageAttentionTimeDays = Math.Round(
                 averageDays,
                 1,
+                MidpointRounding.AwayFromZero);
+
+            // Las horas se calculan con el promedio sin redondear, para que no se
+            // pierdan cuando las órdenes se entregan el mismo día
+            averageAttentionTimeHours = (int)Math.Round(
+                averageDays * 24,
                 MidpointRounding.AwayFromZero);
         }
 
@@ -142,6 +149,7 @@ public class OrderStatisticsService(TecnoFixDbContext context) : IOrderStatistic
             RejectedBudgets = rejectedBudgets,
 
             AverageAttentionTimeDays = averageAttentionTimeDays,
+            AverageAttentionTimeHours = averageAttentionTimeHours,
             TotalInvoiced = totalInvoiced
         };
     }

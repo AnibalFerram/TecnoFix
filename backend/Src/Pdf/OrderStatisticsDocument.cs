@@ -214,7 +214,7 @@ public class OrderStatisticsDocument(
                     "Tiempo promedio de atención"));
 
             var value = _statistics.AverageAttentionTimeDays.HasValue
-                ? $"{_statistics.AverageAttentionTimeDays.Value.ToString("N1", ChileCulture)} días corridos"
+                ? $"{_statistics.AverageAttentionTimeDays.Value.ToString("N1", ChileCulture)} días corridos{HoursDetail(_statistics.AverageAttentionTimeDays.Value, _statistics.AverageAttentionTimeHours)}"
                 : "No existen órdenes entregadas en el rango de fechas seleccionado";
 
             column.Item().Background(PdfTheme.SoftBackground).Padding(10).Text(
@@ -253,5 +253,21 @@ public class OrderStatisticsDocument(
             .Text("No hay órdenes para el período consultado.")
             .FontSize(10)
             .FontColor(PdfTheme.MutedText);
+    }
+
+    /// <summary>
+    /// Cuando el promedio es menor a un día, agrega las horas para que "0,0 días"
+    /// no se lea como que no se atendió ninguna orden.
+    /// </summary>
+    private static string HoursDetail(decimal days, int? hours)
+    {
+        if (days >= 1 || hours is null)
+        {
+            return string.Empty;
+        }
+
+        return hours.Value < 1
+            ? " (menos de 1 hora)"
+            : $" (aprox. {hours.Value} {(hours.Value == 1 ? "hora" : "horas")})";
     }
 }

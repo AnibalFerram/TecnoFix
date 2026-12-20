@@ -39,6 +39,22 @@ function FormatDateToInputValue(date: Date): string {
 /**
  * Vista para consultar estadísticas de órdenes (ADM-002).
  */
+/**
+ * Cuando el promedio es menor a un día, agrega las horas para que "0,0 días"
+ * no se lea como que no se atendió ninguna orden.
+ */
+function FormatHoursDetail(days: number, hours: number | null): string {
+    if (days >= 1 || hours === null) {
+        return "";
+    }
+
+    if (hours < 1) {
+        return " (menos de 1 hora)";
+    }
+
+    return ` (aprox. ${hours} ${hours === 1 ? "hora" : "horas"})`;
+}
+
 export function OrderStatistics() {
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");
@@ -555,7 +571,10 @@ export function OrderStatistics() {
                                             minimumFractionDigits: 1,
                                             maximumFractionDigits: 1
                                         }
-                                    )} días corridos`
+                                    )} días corridos${FormatHoursDetail(
+                                        statistics.averageAttentionTimeDays,
+                                        statistics.averageAttentionTimeHours
+                                    )}`
                                     : "No existen órdenes entregadas en el rango de fechas seleccionado"}
                             </p>
                         </section>
